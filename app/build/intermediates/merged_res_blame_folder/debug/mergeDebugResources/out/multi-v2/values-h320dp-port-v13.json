@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.livreur.app-mergeDebugResources-74:/values-h320dp-port-v13/values-h320dp-port-v13.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\hmdda\\.gradle\\caches\\8.11.1\\transforms\\91d35a33f594a1347b533320002bd594\\transformed\\material-1.12.0\\res\\values-h320dp-port-v13\\values-h320dp-port-v13.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "63",
+                        "endOffsets": "114"
+                    }
+                }
+            ]
+        }
+    ]
+}

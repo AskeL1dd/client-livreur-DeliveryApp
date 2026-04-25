@@ -1,0 +1,14 @@
+R_DEF: Internal format may change without notice
+local
+drawable clientsidebackground
+drawable courierbackground
+drawable ic_launcher_background
+drawable ic_launcher_foreground
+drawable lespecial
+drawable mmahjouba
+drawable pizzadesfacultes
+drawable tajmahal
+mipmap ic_launcher
+mipmap ic_launcher_round
+string app_name
+style Theme.Livreur
