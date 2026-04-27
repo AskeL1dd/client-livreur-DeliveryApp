@@ -73,6 +73,9 @@ dependencies {
     implementation libs.gson
     implementation libs.google.maps.compose
     implementation libs.google.play.services.maps
+    implementation libs.google.identity
+    implementation libs.androidx.credentials
+    implementation libs.androidx.credentials.play
     
     // Hilt
     implementation libs.hilt.android

@@ -11,6 +11,7 @@ interface DeliveryRepository {
 
     suspend fun login(role: UserRole, email: String, password: String): Boolean
     suspend fun signUp(user: User): Boolean
+    suspend fun getOrCreateGoogleUser(email: String, name: String, role: UserRole): User
     suspend fun logout()
     
     suspend fun getRestaurants(): List<Restaurant>
@@ -20,7 +21,17 @@ interface DeliveryRepository {
     fun removeFromCart(menuItem: MenuItem)
     fun clearCart()
     
-    suspend fun createOrder(restaurant: Restaurant): String
+    suspend fun createOrder(
+        restaurant: Restaurant,
+        deliveryAddress: String,
+        orderNote: String,
+        deliveryNote: String
+    ): String
+    fun getAllUsers(): Flow<List<User>>
+    fun getReviewForOrder(orderId: String): Flow<Review?>
+    fun getReviewsForRestaurant(restaurantId: String): Flow<List<Review>>
+    suspend fun submitReview(review: Review)
+    suspend fun updateRestaurantRating(restaurantId: String)
     suspend fun updateOrderStatus(orderId: String, status: OrderStatus)
     fun getOrderById(orderId: String): Flow<Order?>
     fun getClientOrders(clientId: String): Flow<List<Order>>

@@ -10,6 +10,11 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+data class RestaurantReviewItem(
+    val review: Review,
+    val authorName: String
+)
+
 @HiltViewModel
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClientViewModel @Inject constructor(
@@ -22,6 +27,14 @@ class ClientViewModel @Inject constructor(
     val searchQuery = _searchQuery.asStateFlow()
 
     private val _allRestaurants = MutableStateFlow<List<Restaurant>>(emptyList())
+    val allRestaurants = _allRestaurants.asStateFlow()
+    private val _cartConflict = MutableStateFlow<MenuItem?>(null)
+    val cartConflict = _cartConflict.asStateFlow()
+    private val allUsers = repository.getAllUsers().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
     
     val restaurants = combine(_selectedCategory, _searchQuery, _allRestaurants) { category, query, all ->
         var filteredList = all
@@ -88,16 +101,51 @@ class ClientViewModel @Inject constructor(
     }
 
     fun addToCart(menuItem: MenuItem) {
+        val currentCartItems = cartItems.value
+        if (currentCartItems.isNotEmpty()) {
+            val currentRestaurantId = getRestaurantForMenuItem(currentCartItems.first().menuItem)?.id
+            val targetRestaurantId = getRestaurantForMenuItem(menuItem)?.id
+
+            if (
+                currentRestaurantId != null &&
+                targetRestaurantId != null &&
+                currentRestaurantId != targetRestaurantId
+            ) {
+                _cartConflict.value = menuItem
+                return
+            }
+        }
         repository.addToCart(menuItem)
+    }
+
+    fun confirmClearAndAdd(menuItem: MenuItem) {
+        repository.clearCart()
+        repository.addToCart(menuItem)
+        _cartConflict.value = null
+    }
+
+    fun dismissCartConflict() {
+        _cartConflict.value = null
     }
 
     fun removeFromCart(menuItem: MenuItem) {
         repository.removeFromCart(menuItem)
     }
 
-    fun placeOrder(restaurant: Restaurant, onSuccess: (String) -> Unit) {
+    fun placeOrder(
+        restaurant: Restaurant,
+        deliveryAddress: String,
+        orderNote: String,
+        deliveryNote: String,
+        onSuccess: (String) -> Unit
+    ) {
         viewModelScope.launch {
-            val orderId = repository.createOrder(restaurant)
+            val orderId = repository.createOrder(
+                restaurant = restaurant,
+                deliveryAddress = deliveryAddress,
+                orderNote = orderNote,
+                deliveryNote = deliveryNote
+            )
             onSuccess(orderId)
         }
     }
@@ -106,8 +154,79 @@ class ClientViewModel @Inject constructor(
         return _allRestaurants.value.find { it.id == id }
     }
 
+    fun getRestaurantForMenuItem(menuItem: MenuItem): Restaurant? {
+        return _allRestaurants.value.find { restaurant ->
+            restaurant.menuItems.any { it.id == menuItem.id }
+        }
+    }
+
     fun observeOrder(orderId: String): Flow<Order?> {
         return repository.getOrderById(orderId)
+    }
+
+    fun observeReview(orderId: String): Flow<Review?> {
+        return repository.getReviewForOrder(orderId)
+    }
+
+    fun observeRestaurantReviews(restaurantId: String): Flow<List<Review>> {
+        return repository.getReviewsForRestaurant(restaurantId)
+            .map { reviews ->
+                reviews.sortedByDescending { extractOrderTimestamp(it.orderId) }
+            }
+    }
+
+    fun observeRestaurantReviewItems(restaurantId: String): Flow<List<RestaurantReviewItem>> {
+        return combine(
+            observeRestaurantReviews(restaurantId),
+            allUsers
+        ) { reviews, users ->
+            reviews.map { review ->
+                RestaurantReviewItem(
+                    review = review,
+                    authorName = users.find { it.id == review.clientId }?.name ?: "Client"
+                )
+            }
+        }
+    }
+
+    fun getOrderForRestaurant(restaurantId: String): Order? {
+        return orderHistory.value.firstOrNull { order ->
+            order.restaurant.id == restaurantId && order.status == OrderStatus.COMPLETED
+        }
+    }
+
+    fun updateRestaurantRating(restaurantId: String) {
+        viewModelScope.launch {
+            refreshRestaurantRating(restaurantId)
+        }
+    }
+
+    fun submitReview(
+        orderId: String,
+        restaurantId: String,
+        rating: Int,
+        comment: String,
+        onSuccess: () -> Unit
+    ) {
+        val currentClient = repository.currentUser.value ?: return
+        viewModelScope.launch {
+            repository.submitReview(
+                Review(
+                    orderId = orderId,
+                    clientId = currentClient.id,
+                    restaurantId = restaurantId,
+                    rating = rating,
+                    comment = comment.trim()
+                )
+            )
+            refreshRestaurantRating(restaurantId)
+            onSuccess()
+        }
+    }
+
+    private suspend fun refreshRestaurantRating(restaurantId: String) {
+        repository.updateRestaurantRating(restaurantId)
+        _allRestaurants.value = repository.getRestaurants()
     }
 
     private fun extractOrderTimestamp(orderId: String): Long {

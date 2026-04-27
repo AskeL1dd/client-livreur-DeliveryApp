@@ -9,11 +9,13 @@ import androidx.lifecycle.ViewModel;
 import com.livreur.data.local.AppDatabase;
 import com.livreur.data.local.OrderDao;
 import com.livreur.data.local.RestaurantDao;
+import com.livreur.data.local.ReviewDao;
 import com.livreur.data.local.UserDao;
 import com.livreur.di.DatabaseModule_ProvideDatabaseFactory;
 import com.livreur.di.DatabaseModule_ProvideOrderDaoFactory;
 import com.livreur.di.DatabaseModule_ProvideRepositoryFactory;
 import com.livreur.di.DatabaseModule_ProvideRestaurantDaoFactory;
+import com.livreur.di.DatabaseModule_ProvideReviewDaoFactory;
 import com.livreur.di.DatabaseModule_ProvideUserDaoFactory;
 import com.livreur.domain.repository.DeliveryRepository;
 import com.livreur.ui.auth.AuthViewModel;
@@ -411,17 +413,17 @@ public final class DaggerLivreurApp_HiltComponents_SingletonC {
 
     @IdentifierNameString
     private static final class LazyClassKeyProvider {
-      static String com_livreur_ui_courier_CourierViewModel = "com.livreur.ui.courier.CourierViewModel";
-
       static String com_livreur_ui_auth_AuthViewModel = "com.livreur.ui.auth.AuthViewModel";
+
+      static String com_livreur_ui_courier_CourierViewModel = "com.livreur.ui.courier.CourierViewModel";
 
       static String com_livreur_ui_client_ClientViewModel = "com.livreur.ui.client.ClientViewModel";
 
       @KeepFieldType
-      CourierViewModel com_livreur_ui_courier_CourierViewModel2;
+      AuthViewModel com_livreur_ui_auth_AuthViewModel2;
 
       @KeepFieldType
-      AuthViewModel com_livreur_ui_auth_AuthViewModel2;
+      CourierViewModel com_livreur_ui_courier_CourierViewModel2;
 
       @KeepFieldType
       ClientViewModel com_livreur_ui_client_ClientViewModel2;
@@ -473,18 +475,18 @@ public final class DaggerLivreurApp_HiltComponents_SingletonC {
     private static final class LazyClassKeyProvider {
       static String com_livreur_ui_auth_AuthViewModel = "com.livreur.ui.auth.AuthViewModel";
 
-      static String com_livreur_ui_courier_CourierViewModel = "com.livreur.ui.courier.CourierViewModel";
-
       static String com_livreur_ui_client_ClientViewModel = "com.livreur.ui.client.ClientViewModel";
+
+      static String com_livreur_ui_courier_CourierViewModel = "com.livreur.ui.courier.CourierViewModel";
 
       @KeepFieldType
       AuthViewModel com_livreur_ui_auth_AuthViewModel2;
 
       @KeepFieldType
-      CourierViewModel com_livreur_ui_courier_CourierViewModel2;
+      ClientViewModel com_livreur_ui_client_ClientViewModel2;
 
       @KeepFieldType
-      ClientViewModel com_livreur_ui_client_ClientViewModel2;
+      CourierViewModel com_livreur_ui_courier_CourierViewModel2;
     }
 
     private static final class SwitchingProvider<T> implements Provider<T> {
@@ -619,6 +621,10 @@ public final class DaggerLivreurApp_HiltComponents_SingletonC {
       return DatabaseModule_ProvideOrderDaoFactory.provideOrderDao(provideDatabaseProvider.get());
     }
 
+    private ReviewDao reviewDao() {
+      return DatabaseModule_ProvideReviewDaoFactory.provideReviewDao(provideDatabaseProvider.get());
+    }
+
     @SuppressWarnings("unchecked")
     private void initialize(final ApplicationContextModule applicationContextModuleParam) {
       this.provideDatabaseProvider = DoubleCheck.provider(new SwitchingProvider<AppDatabase>(singletonCImpl, 1));
@@ -659,7 +665,7 @@ public final class DaggerLivreurApp_HiltComponents_SingletonC {
       public T get() {
         switch (id) {
           case 0: // com.livreur.domain.repository.DeliveryRepository 
-          return (T) DatabaseModule_ProvideRepositoryFactory.provideRepository(singletonCImpl.userDao(), singletonCImpl.restaurantDao(), singletonCImpl.orderDao());
+          return (T) DatabaseModule_ProvideRepositoryFactory.provideRepository(singletonCImpl.userDao(), singletonCImpl.restaurantDao(), singletonCImpl.orderDao(), singletonCImpl.reviewDao());
 
           case 1: // com.livreur.data.local.AppDatabase 
           return (T) DatabaseModule_ProvideDatabaseFactory.provideDatabase(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));

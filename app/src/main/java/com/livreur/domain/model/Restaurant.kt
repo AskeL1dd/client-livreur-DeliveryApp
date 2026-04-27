@@ -10,8 +10,13 @@ data class Restaurant(
     val name: String,
     val description: String,
     val rating: Double,
+    val reviewCount: Int = 0,
     val deliveryTime: String,
     val imageUrl: String,
+    val address: String = "",
+    val phone: String = "",
+    val email: String = "",
+    val socialMedia: String = "",
     val categories: List<String>,
     val menuItems: List<MenuItem>
 )

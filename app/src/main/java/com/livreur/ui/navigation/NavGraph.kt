@@ -115,7 +115,10 @@ fun NavGraph(
                 restaurantId = id,
                 viewModel = clientViewModel,
                 onBack = { navController.popBackStack() },
-                onViewCart = { navController.navigate(Screen.Cart.route) }
+                onViewCart = { navController.navigate(Screen.Cart.route) },
+                onRateReview = { orderId ->
+                    navController.navigate(Screen.Rating.createRoute(orderId))
+                }
             )
         }
 

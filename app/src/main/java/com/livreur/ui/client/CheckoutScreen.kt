@@ -34,6 +34,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -43,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.livreur.data.repository.DeliveryRepositoryImpl
 import com.livreur.ui.components.LivreurButton
+import com.livreur.ui.components.LivreurTextField
 import com.livreur.ui.util.formatDa
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,6 +61,9 @@ fun CheckoutScreen(
     val deliveryFee = if (cartItems.isEmpty()) 0.0 else DeliveryRepositoryImpl.DELIVERY_FEE
     val total = subtotal + deliveryFee
     val context = LocalContext.current
+    var deliveryAddress by remember { mutableStateOf("") }
+    var orderNote by remember { mutableStateOf("") }
+    var deliveryNote by remember { mutableStateOf("") }
 
     Scaffold(
         topBar = {
@@ -113,7 +120,32 @@ fun CheckoutScreen(
                 fontWeight = FontWeight.Black
             )
             Spacer(modifier = Modifier.height(16.dp))
-            AddressCard()
+            AddressCard(
+                deliveryAddress = deliveryAddress,
+                onAddressChange = { deliveryAddress = it }
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Text(
+                "Order Notes",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Black
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            LivreurTextField(
+                value = orderNote,
+                onValueChange = { orderNote = it },
+                label = "Note on the order",
+                placeholder = "Ex: sans oignon, sauce à part"
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            LivreurTextField(
+                value = deliveryNote,
+                onValueChange = { deliveryNote = it },
+                label = "Delivery note for the courier",
+                placeholder = "Ex: sonner 2 fois, 3e étage"
+            )
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -137,18 +169,27 @@ fun CheckoutScreen(
                         candidate.menuItems.any { it.id == firstItem.id }
                     } ?: return@LivreurButton
 
-                    viewModel.placeOrder(restaurant) { orderId ->
+                    viewModel.placeOrder(
+                        restaurant = restaurant,
+                        deliveryAddress = deliveryAddress.trim(),
+                        orderNote = orderNote.trim(),
+                        deliveryNote = deliveryNote.trim()
+                    ) { orderId ->
                         Toast.makeText(context, "Order placed successfully!", Toast.LENGTH_SHORT).show()
                         onOrderPlaced(orderId)
                     }
-                }
+                },
+                enabled = deliveryAddress.isNotBlank()
             )
         }
     }
 }
 
 @Composable
-fun AddressCard() {
+fun AddressCard(
+    deliveryAddress: String,
+    onAddressChange: (String) -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -174,16 +215,18 @@ fun AddressCard() {
                 }
             }
             Spacer(modifier = Modifier.width(20.dp))
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "Home",
+                    "Delivery location",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
-                Text(
-                    "123 Street Name, Algiers, Algeria",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                Spacer(modifier = Modifier.height(8.dp))
+                LivreurTextField(
+                    value = deliveryAddress,
+                    onValueChange = onAddressChange,
+                    label = "Delivery address",
+                    placeholder = "Enter your delivery address"
                 )
             }
         }

@@ -22,7 +22,8 @@ import com.livreur.domain.model.OrderStatus
 fun LiveTrackingScreen(
     orderId: String,
     viewModel: ClientViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onRateExperience: (() -> Unit)? = null
 ) {
     val trackedOrderFlow = remember(orderId) { viewModel.observeOrder(orderId) }
     val order by trackedOrderFlow.collectAsState(initial = null)
@@ -142,11 +143,20 @@ fun LiveTrackingScreen(
                         )
                     }
                     
-                    TextButton(
-                        onClick = onBack,
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
-                    ) {
-                        Text("Dismiss", style = MaterialTheme.typography.labelLarge)
+                    if (order?.status == OrderStatus.COMPLETED) {
+                        Button(
+                            onClick = { onRateExperience?.invoke() ?: onBack() },
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text("Rate your experience")
+                        }
+                    } else {
+                        TextButton(
+                            onClick = onBack,
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+                        ) {
+                            Text("Dismiss", style = MaterialTheme.typography.labelLarge)
+                        }
                     }
                 }
             }

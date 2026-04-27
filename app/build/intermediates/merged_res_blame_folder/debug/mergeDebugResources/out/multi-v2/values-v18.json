@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.livreur.app-mergeDebugResources-74:/values-v18/values-v18.xml",
+            "outputFile": "com.livreur.app-mergeDebugResources-77:/values-v18/values-v18.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\hmdda\\.gradle\\caches\\8.11.1\\transforms\\444a362c8fda1e0cde22b67390a7561d\\transformed\\appcompat-1.6.1\\res\\values-v18\\values-v18.xml",
+                    "source": "C:\\Users\\hmdda\\.gradle\\caches\\8.11.1\\transforms\\a105915b58ebeb8df247b6ffc1e02659\\transformed\\appcompat-1.6.1\\res\\values-v18\\values-v18.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",

@@ -10,13 +10,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,11 +51,53 @@ fun RestaurantDetailsScreen(
     restaurantId: String,
     viewModel: ClientViewModel,
     onBack: () -> Unit,
-    onViewCart: () -> Unit
+    onViewCart: () -> Unit,
+    onRateReview: (String) -> Unit
 ) {
-    val restaurant = viewModel.getRestaurantById(restaurantId) ?: return
+    val allRestaurants by viewModel.allRestaurants.collectAsState()
+    val restaurant = allRestaurants.find { it.id == restaurantId } ?: return
     val cartItems by viewModel.cartItems.collectAsState()
+    val cartConflict by viewModel.cartConflict.collectAsState()
+    val orderHistory by viewModel.orderHistory.collectAsState()
+    val reviewItemsFlow = remember(restaurantId) { viewModel.observeRestaurantReviewItems(restaurantId) }
+    val reviewItems by reviewItemsFlow.collectAsState(initial = emptyList())
     val totalInCart = cartItems.sumOf { it.quantity }
+    val eligibleOrder = remember(orderHistory, restaurantId) {
+        viewModel.getOrderForRestaurant(restaurantId)
+    }
+    val eligibleReviewFlow = remember(eligibleOrder?.id) {
+        eligibleOrder?.id?.let { orderId -> viewModel.observeReview(orderId) }
+    }
+    val existingEligibleReview by eligibleReviewFlow?.collectAsState(initial = null)
+        ?: remember { mutableStateOf(null) }
+    val currentCartRestaurantName = cartItems
+        .firstOrNull()
+        ?.let { viewModel.getRestaurantForMenuItem(it.menuItem)?.name }
+        .orEmpty()
+
+    cartConflict?.let { conflictingMenuItem ->
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissCartConflict() },
+            title = { Text("Panier d'un autre restaurant") },
+            text = {
+                Text(
+                    "Vous avez deja des articles de $currentCartRestaurantName. Vider le panier et commander ici ?"
+                )
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissCartConflict() }) {
+                    Text("Annuler")
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { viewModel.confirmClearAndAdd(conflictingMenuItem) }
+                ) {
+                    Text("Vider et continuer")
+                }
+            }
+        )
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -82,6 +129,19 @@ fun RestaurantDetailsScreen(
             }
 
             item {
+                ReviewsSection(
+                    reviewItems = reviewItems,
+                    canRate = eligibleOrder != null,
+                    hasExistingReview = existingEligibleReview != null,
+                    onRateClick = {
+                        eligibleOrder?.let { order ->
+                            onRateReview(order.id)
+                        }
+                    }
+                )
+            }
+
+            item {
                 Text(
                     "Explore Menu",
                     style = MaterialTheme.typography.headlineSmall,
@@ -103,6 +163,104 @@ fun RestaurantDetailsScreen(
 
             item {
                 Spacer(modifier = Modifier.height(32.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReviewsSection(
+    reviewItems: List<RestaurantReviewItem>,
+    canRate: Boolean,
+    hasExistingReview: Boolean,
+    onRateClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 24.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "Reviews",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            if (canRate) {
+                TextButton(onClick = onRateClick) {
+                    Text(if (hasExistingReview) "Edit Review" else "Rate")
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        if (reviewItems.isEmpty()) {
+            Text(
+                "No reviews yet.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            reviewItems.forEach { reviewItem ->
+                ReviewCard(reviewItem = reviewItem)
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReviewCard(reviewItem: RestaurantReviewItem) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Surface(
+                modifier = Modifier.size(42.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Box(contentAlignment = Alignment.Center) {}
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = reviewItem.authorName,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    repeat(5) { index ->
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            tint = if (index < reviewItem.review.rating) Color(0xFFFFB300)
+                            else MaterialTheme.colorScheme.outlineVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+                if (reviewItem.review.comment.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = reviewItem.review.comment,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
@@ -207,13 +365,61 @@ fun RestaurantHeader(restaurant: Restaurant, onBack: () -> Unit) {
                     modifier = Modifier.size(20.dp)
                 )
                 Text(
-                    text = " ${restaurant.rating} • ${restaurant.categories.joinToString(", ")}",
+                    text = " ${restaurant.rating} (${restaurant.reviewCount} reviews) • ${restaurant.categories.joinToString(", ")}",
                     style = MaterialTheme.typography.bodyLarge,
                     color = Color.White.copy(alpha = 0.95f),
                     fontWeight = FontWeight.Medium
                 )
             }
+            Spacer(modifier = Modifier.height(12.dp))
+            RestaurantInfoRow(
+                icon = Icons.Default.LocationOn,
+                text = restaurant.address,
+                contentDescription = "Address"
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            RestaurantInfoRow(
+                icon = Icons.Default.Phone,
+                text = restaurant.phone,
+                contentDescription = "Phone"
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            RestaurantInfoRow(
+                icon = Icons.Default.Email,
+                text = restaurant.email,
+                contentDescription = "Email"
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            RestaurantInfoRow(
+                icon = Icons.Default.Share,
+                text = restaurant.socialMedia,
+                contentDescription = "Social media"
+            )
         }
+    }
+}
+
+@Composable
+private fun RestaurantInfoRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    text: String,
+    contentDescription: String
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = Color.White.copy(alpha = 0.9f),
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White.copy(alpha = 0.92f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -322,4 +528,3 @@ fun MenuItemRow(
         }
     }
 }
-

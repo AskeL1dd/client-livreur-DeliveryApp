@@ -13,5 +13,8 @@ data class Order(
     val items: List<CartItem>,
     val total: Double,
     val status: OrderStatus,
+    val deliveryAddress: String = "",
+    val orderNote: String = "",
+    val deliveryNote: String = "",
     val otp: String = "1234"
 )

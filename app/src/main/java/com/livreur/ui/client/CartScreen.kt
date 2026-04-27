@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.livreur.data.repository.DeliveryRepositoryImpl
 import com.livreur.domain.model.CartItem
 import com.livreur.ui.components.LivreurButton
 import com.livreur.ui.util.formatDa
@@ -35,7 +36,7 @@ fun CartScreen(
 ) {
     val cartItems by viewModel.cartItems.collectAsState()
     val subtotal = cartItems.sumOf { it.menuItem.price * it.quantity }
-    val deliveryFee = if (cartItems.isEmpty()) 0.0 else 250.0 // Simplified for UI
+    val deliveryFee = if (cartItems.isEmpty()) 0.0 else DeliveryRepositoryImpl.DELIVERY_FEE
     val total = subtotal + deliveryFee
 
     Scaffold(
@@ -278,4 +279,3 @@ fun SummaryRow(label: String, value: String) {
         Text(value, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
     }
 }
-

@@ -45,8 +45,10 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.livreur.BuildConfig
+import com.livreur.domain.model.Order
 import com.livreur.domain.model.OrderStatus
 import com.livreur.ui.components.LivreurButton
+import com.livreur.ui.util.formatDa
 import java.util.Locale
 
 @Composable
@@ -163,7 +165,7 @@ fun IncomingRequestScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            "$15.00",
+                            formatDa(order?.let { estimateCourierPayout(it) } ?: 0.0),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Black,
                             color = MaterialTheme.colorScheme.primary
@@ -394,4 +396,8 @@ fun DeliveryConfirmationScreen(
             }
         )
     }
+}
+
+private fun estimateCourierPayout(order: Order): Double {
+    return order.total * 0.15
 }

@@ -17,17 +17,31 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.livreur.ui.components.LivreurButton
 import com.livreur.ui.components.LivreurTextField
 
 @Composable
 fun RatingScreen(
+    viewModel: ClientViewModel,
     orderId: String,
     onFinish: () -> Unit
 ) {
+    val reviewFlow = remember(orderId) { viewModel.observeReview(orderId) }
+    val orderFlow = remember(orderId) { viewModel.observeOrder(orderId) }
+    val existingReview by reviewFlow.collectAsState(initial = null)
+    val order by orderFlow.collectAsState(initial = null)
     var rating by remember { mutableIntStateOf(0) }
     var comment by remember { mutableStateOf("") }
+
+    LaunchedEffect(
+        orderId,
+        existingReview?.orderId,
+        existingReview?.rating,
+        existingReview?.comment
+    ) {
+        rating = existingReview?.rating ?: 0
+        comment = existingReview?.comment.orEmpty()
+    }
 
     Column(
         modifier = Modifier
@@ -82,9 +96,18 @@ fun RatingScreen(
         Spacer(modifier = Modifier.height(56.dp))
 
         LivreurButton(
-            text = "Submit Review",
-            onClick = onFinish,
-            enabled = rating > 0
+            text = if (existingReview == null) "Submit Review" else "Update Review",
+            onClick = {
+                val restaurantId = order?.restaurant?.id ?: return@LivreurButton
+                viewModel.submitReview(
+                    orderId = orderId,
+                    restaurantId = restaurantId,
+                    rating = rating,
+                    comment = comment,
+                    onSuccess = onFinish
+                )
+            },
+            enabled = rating > 0 && order != null
         )
         
         TextButton(

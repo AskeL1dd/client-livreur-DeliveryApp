@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -58,6 +60,7 @@ fun LoginScreen(
     val password by viewModel.password.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
+    val context = LocalContext.current
     val backgroundImage = if (role == UserRole.CLIENT) {
         R.drawable.clientsidebackground
     } else {
@@ -185,6 +188,43 @@ fun LoginScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text("Use Demo Account")
+                            }
+
+                            if (role == UserRole.CLIENT) {
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                OutlinedButton(
+                                    onClick = {
+                                        viewModel.signInWithGoogle(
+                                            context = context,
+                                            role = role,
+                                            webClientId = "291643914078-nnln4qd29tgb5n19jhmuc5lgcr0p4ofv.apps.googleusercontent.com",
+                                            onSuccess = onLoginSuccess
+                                        )
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.Center,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = Color.White
+                                        ) {
+                                            Text(
+                                                text = "G",
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                                color = Color(0xFF4285F4),
+                                                fontWeight = FontWeight.ExtraBold
+                                            )
+                                        }
+                                        Text(
+                                            text = "Sign in with Google",
+                                            modifier = Modifier.padding(start = 12.dp)
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

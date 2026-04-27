@@ -2,6 +2,7 @@ package com.livreur.di;
 
 import com.livreur.data.local.OrderDao;
 import com.livreur.data.local.RestaurantDao;
+import com.livreur.data.local.ReviewDao;
 import com.livreur.data.local.UserDao;
 import com.livreur.domain.repository.DeliveryRepository;
 import dagger.internal.DaggerGenerated;
@@ -34,25 +35,30 @@ public final class DatabaseModule_ProvideRepositoryFactory implements Factory<De
 
   private final Provider<OrderDao> orderDaoProvider;
 
+  private final Provider<ReviewDao> reviewDaoProvider;
+
   public DatabaseModule_ProvideRepositoryFactory(Provider<UserDao> userDaoProvider,
-      Provider<RestaurantDao> restaurantDaoProvider, Provider<OrderDao> orderDaoProvider) {
+      Provider<RestaurantDao> restaurantDaoProvider, Provider<OrderDao> orderDaoProvider,
+      Provider<ReviewDao> reviewDaoProvider) {
     this.userDaoProvider = userDaoProvider;
     this.restaurantDaoProvider = restaurantDaoProvider;
     this.orderDaoProvider = orderDaoProvider;
+    this.reviewDaoProvider = reviewDaoProvider;
   }
 
   @Override
   public DeliveryRepository get() {
-    return provideRepository(userDaoProvider.get(), restaurantDaoProvider.get(), orderDaoProvider.get());
+    return provideRepository(userDaoProvider.get(), restaurantDaoProvider.get(), orderDaoProvider.get(), reviewDaoProvider.get());
   }
 
   public static DatabaseModule_ProvideRepositoryFactory create(Provider<UserDao> userDaoProvider,
-      Provider<RestaurantDao> restaurantDaoProvider, Provider<OrderDao> orderDaoProvider) {
-    return new DatabaseModule_ProvideRepositoryFactory(userDaoProvider, restaurantDaoProvider, orderDaoProvider);
+      Provider<RestaurantDao> restaurantDaoProvider, Provider<OrderDao> orderDaoProvider,
+      Provider<ReviewDao> reviewDaoProvider) {
+    return new DatabaseModule_ProvideRepositoryFactory(userDaoProvider, restaurantDaoProvider, orderDaoProvider, reviewDaoProvider);
   }
 
   public static DeliveryRepository provideRepository(UserDao userDao, RestaurantDao restaurantDao,
-      OrderDao orderDao) {
-    return Preconditions.checkNotNullFromProvides(DatabaseModule.INSTANCE.provideRepository(userDao, restaurantDao, orderDao));
+      OrderDao orderDao, ReviewDao reviewDao) {
+    return Preconditions.checkNotNullFromProvides(DatabaseModule.INSTANCE.provideRepository(userDao, restaurantDao, orderDao, reviewDao));
   }
 }

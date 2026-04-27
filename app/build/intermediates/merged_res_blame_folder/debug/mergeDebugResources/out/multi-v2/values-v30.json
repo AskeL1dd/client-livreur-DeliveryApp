@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.livreur.app-mergeDebugResources-74:/values-v30/values-v30.xml",
+            "outputFile": "com.livreur.app-mergeDebugResources-77:/values-v30/values-v30.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\hmdda\\.gradle\\caches\\8.11.1\\transforms\\394ad7b3eecfa00262552992eeee2cf4\\transformed\\material3-release\\res\\values-v30\\values-v30.xml",
+                    "source": "C:\\Users\\hmdda\\.gradle\\caches\\8.11.1\\transforms\\209e97a3d737644de3cc1f600d4350ba\\transformed\\material3-release\\res\\values-v30\\values-v30.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",

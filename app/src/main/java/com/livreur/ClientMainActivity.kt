@@ -78,7 +78,10 @@ class ClientMainActivity : ComponentActivity() {
                                 restaurantId = id,
                                 viewModel = clientViewModel,
                                 onBack = { navController.popBackStack() },
-                                onViewCart = { navController.navigate(Screen.Cart.route) }
+                                onViewCart = { navController.navigate(Screen.Cart.route) },
+                                onRateReview = { orderId ->
+                                    navController.navigate(Screen.Rating.createRoute(orderId))
+                                }
                             )
                         }
                         composable(Screen.Cart.route) {
@@ -102,12 +105,26 @@ class ClientMainActivity : ComponentActivity() {
                             LiveTrackingScreen(
                                 orderId = orderId,
                                 viewModel = clientViewModel,
-                                onBack = { navController.popBackStack() }
+                                onBack = { navController.popBackStack() },
+                                onRateExperience = {
+                                    navController.navigate(Screen.Rating.createRoute(orderId))
+                                }
+                            )
+                        }
+                        composable(Screen.Rating.route) { backStackEntry ->
+                            val orderId = Uri.decode(backStackEntry.arguments?.getString("orderId") ?: "")
+                            RatingScreen(
+                                viewModel = clientViewModel,
+                                orderId = orderId,
+                                onFinish = { navController.popBackStack() }
                             )
                         }
                         composable(Screen.ClientHistory.route) {
                             ClientOrderHistoryScreen(
                                 viewModel = clientViewModel,
+                                onRateOrder = { order ->
+                                    navController.navigate(Screen.Rating.createRoute(order.id))
+                                },
                                 onBack = { navController.popBackStack() }
                             )
                         }

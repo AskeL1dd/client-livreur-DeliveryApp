@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.livreur.app-mergeDebugResources-74:/values-w360dp-port-v13/values-w360dp-port-v13.xml",
+            "outputFile": "com.livreur.app-mergeDebugResources-77:/values-w360dp-port-v13/values-w360dp-port-v13.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\hmdda\\.gradle\\caches\\8.11.1\\transforms\\91d35a33f594a1347b533320002bd594\\transformed\\material-1.12.0\\res\\values-w360dp-port-v13\\values-w360dp-port-v13.xml",
+                    "source": "C:\\Users\\hmdda\\.gradle\\caches\\8.11.1\\transforms\\a807dc92ae4b78726a1af809ef6d8fb7\\transformed\\material-1.12.0\\res\\values-w360dp-port-v13\\values-w360dp-port-v13.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9",
                         "startColumns": "4,4,4,4,4,4,4,4",

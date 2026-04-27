@@ -4,6 +4,7 @@ import android.content.Context
 import com.livreur.data.local.AppDatabase
 import com.livreur.data.local.OrderDao
 import com.livreur.data.local.RestaurantDao
+import com.livreur.data.local.ReviewDao
 import com.livreur.data.local.UserDao
 import com.livreur.data.repository.DeliveryRepositoryImpl
 import com.livreur.domain.repository.DeliveryRepository
@@ -40,12 +41,18 @@ object DatabaseModule {
     }
 
     @Provides
+    fun provideReviewDao(database: AppDatabase): ReviewDao {
+        return database.reviewDao()
+    }
+
+    @Provides
     @Singleton
     fun provideRepository(
         userDao: UserDao,
         restaurantDao: RestaurantDao,
-        orderDao: OrderDao
+        orderDao: OrderDao,
+        reviewDao: ReviewDao
     ): DeliveryRepository {
-        return DeliveryRepositoryImpl(userDao, restaurantDao, orderDao)
+        return DeliveryRepositoryImpl(userDao, restaurantDao, orderDao, reviewDao)
     }
 }

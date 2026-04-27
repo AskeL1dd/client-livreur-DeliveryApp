@@ -14,4 +14,7 @@ interface RestaurantDao {
 
     @Query("SELECT * FROM restaurants WHERE id = :id")
     suspend fun getRestaurantById(id: String): Restaurant?
+
+    @Query("UPDATE restaurants SET rating = :rating, reviewCount = :reviewCount WHERE id = :id")
+    suspend fun updateRating(id: String, rating: Double, reviewCount: Int)
 }

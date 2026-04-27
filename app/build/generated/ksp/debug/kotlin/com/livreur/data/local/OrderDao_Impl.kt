@@ -39,7 +39,7 @@ public class OrderDao_Impl(
     this.__db = __db
     this.__insertAdapterOfOrder = object : EntityInsertAdapter<Order>() {
       protected override fun createQuery(): String =
-          "INSERT OR REPLACE INTO `orders` (`id`,`clientId`,`courierId`,`restaurant`,`items`,`total`,`status`,`otp`) VALUES (?,?,?,?,?,?,?,?)"
+          "INSERT OR REPLACE INTO `orders` (`id`,`clientId`,`courierId`,`restaurant`,`items`,`total`,`status`,`deliveryAddress`,`orderNote`,`deliveryNote`,`otp`) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
 
       protected override fun bind(statement: SQLiteStatement, entity: Order) {
         statement.bindText(1, entity.id)
@@ -57,12 +57,15 @@ public class OrderDao_Impl(
         statement.bindDouble(6, entity.total)
         val _tmp_2: String = __converters.fromOrderStatus(entity.status)
         statement.bindText(7, _tmp_2)
-        statement.bindText(8, entity.otp)
+        statement.bindText(8, entity.deliveryAddress)
+        statement.bindText(9, entity.orderNote)
+        statement.bindText(10, entity.deliveryNote)
+        statement.bindText(11, entity.otp)
       }
     }
     this.__updateAdapterOfOrder = object : EntityDeleteOrUpdateAdapter<Order>() {
       protected override fun createQuery(): String =
-          "UPDATE OR ABORT `orders` SET `id` = ?,`clientId` = ?,`courierId` = ?,`restaurant` = ?,`items` = ?,`total` = ?,`status` = ?,`otp` = ? WHERE `id` = ?"
+          "UPDATE OR ABORT `orders` SET `id` = ?,`clientId` = ?,`courierId` = ?,`restaurant` = ?,`items` = ?,`total` = ?,`status` = ?,`deliveryAddress` = ?,`orderNote` = ?,`deliveryNote` = ?,`otp` = ? WHERE `id` = ?"
 
       protected override fun bind(statement: SQLiteStatement, entity: Order) {
         statement.bindText(1, entity.id)
@@ -80,8 +83,11 @@ public class OrderDao_Impl(
         statement.bindDouble(6, entity.total)
         val _tmp_2: String = __converters.fromOrderStatus(entity.status)
         statement.bindText(7, _tmp_2)
-        statement.bindText(8, entity.otp)
-        statement.bindText(9, entity.id)
+        statement.bindText(8, entity.deliveryAddress)
+        statement.bindText(9, entity.orderNote)
+        statement.bindText(10, entity.deliveryNote)
+        statement.bindText(11, entity.otp)
+        statement.bindText(12, entity.id)
       }
     }
   }
@@ -110,6 +116,9 @@ public class OrderDao_Impl(
         val _cursorIndexOfItems: Int = getColumnIndexOrThrow(_stmt, "items")
         val _cursorIndexOfTotal: Int = getColumnIndexOrThrow(_stmt, "total")
         val _cursorIndexOfStatus: Int = getColumnIndexOrThrow(_stmt, "status")
+        val _cursorIndexOfDeliveryAddress: Int = getColumnIndexOrThrow(_stmt, "deliveryAddress")
+        val _cursorIndexOfOrderNote: Int = getColumnIndexOrThrow(_stmt, "orderNote")
+        val _cursorIndexOfDeliveryNote: Int = getColumnIndexOrThrow(_stmt, "deliveryNote")
         val _cursorIndexOfOtp: Int = getColumnIndexOrThrow(_stmt, "otp")
         val _result: Order?
         if (_stmt.step()) {
@@ -137,10 +146,16 @@ public class OrderDao_Impl(
           val _tmp_2: String
           _tmp_2 = _stmt.getText(_cursorIndexOfStatus)
           _tmpStatus = __converters.toOrderStatus(_tmp_2)
+          val _tmpDeliveryAddress: String
+          _tmpDeliveryAddress = _stmt.getText(_cursorIndexOfDeliveryAddress)
+          val _tmpOrderNote: String
+          _tmpOrderNote = _stmt.getText(_cursorIndexOfOrderNote)
+          val _tmpDeliveryNote: String
+          _tmpDeliveryNote = _stmt.getText(_cursorIndexOfDeliveryNote)
           val _tmpOtp: String
           _tmpOtp = _stmt.getText(_cursorIndexOfOtp)
           _result =
-              Order(_tmpId,_tmpClientId,_tmpCourierId,_tmpRestaurant,_tmpItems,_tmpTotal,_tmpStatus,_tmpOtp)
+              Order(_tmpId,_tmpClientId,_tmpCourierId,_tmpRestaurant,_tmpItems,_tmpTotal,_tmpStatus,_tmpDeliveryAddress,_tmpOrderNote,_tmpDeliveryNote,_tmpOtp)
         } else {
           _result = null
         }
@@ -165,6 +180,9 @@ public class OrderDao_Impl(
         val _cursorIndexOfItems: Int = getColumnIndexOrThrow(_stmt, "items")
         val _cursorIndexOfTotal: Int = getColumnIndexOrThrow(_stmt, "total")
         val _cursorIndexOfStatus: Int = getColumnIndexOrThrow(_stmt, "status")
+        val _cursorIndexOfDeliveryAddress: Int = getColumnIndexOrThrow(_stmt, "deliveryAddress")
+        val _cursorIndexOfOrderNote: Int = getColumnIndexOrThrow(_stmt, "orderNote")
+        val _cursorIndexOfDeliveryNote: Int = getColumnIndexOrThrow(_stmt, "deliveryNote")
         val _cursorIndexOfOtp: Int = getColumnIndexOrThrow(_stmt, "otp")
         val _result: Order?
         if (_stmt.step()) {
@@ -192,10 +210,16 @@ public class OrderDao_Impl(
           val _tmp_2: String
           _tmp_2 = _stmt.getText(_cursorIndexOfStatus)
           _tmpStatus = __converters.toOrderStatus(_tmp_2)
+          val _tmpDeliveryAddress: String
+          _tmpDeliveryAddress = _stmt.getText(_cursorIndexOfDeliveryAddress)
+          val _tmpOrderNote: String
+          _tmpOrderNote = _stmt.getText(_cursorIndexOfOrderNote)
+          val _tmpDeliveryNote: String
+          _tmpDeliveryNote = _stmt.getText(_cursorIndexOfDeliveryNote)
           val _tmpOtp: String
           _tmpOtp = _stmt.getText(_cursorIndexOfOtp)
           _result =
-              Order(_tmpId,_tmpClientId,_tmpCourierId,_tmpRestaurant,_tmpItems,_tmpTotal,_tmpStatus,_tmpOtp)
+              Order(_tmpId,_tmpClientId,_tmpCourierId,_tmpRestaurant,_tmpItems,_tmpTotal,_tmpStatus,_tmpDeliveryAddress,_tmpOrderNote,_tmpDeliveryNote,_tmpOtp)
         } else {
           _result = null
         }
@@ -220,6 +244,9 @@ public class OrderDao_Impl(
         val _cursorIndexOfItems: Int = getColumnIndexOrThrow(_stmt, "items")
         val _cursorIndexOfTotal: Int = getColumnIndexOrThrow(_stmt, "total")
         val _cursorIndexOfStatus: Int = getColumnIndexOrThrow(_stmt, "status")
+        val _cursorIndexOfDeliveryAddress: Int = getColumnIndexOrThrow(_stmt, "deliveryAddress")
+        val _cursorIndexOfOrderNote: Int = getColumnIndexOrThrow(_stmt, "orderNote")
+        val _cursorIndexOfDeliveryNote: Int = getColumnIndexOrThrow(_stmt, "deliveryNote")
         val _cursorIndexOfOtp: Int = getColumnIndexOrThrow(_stmt, "otp")
         val _result: MutableList<Order> = mutableListOf()
         while (_stmt.step()) {
@@ -248,10 +275,16 @@ public class OrderDao_Impl(
           val _tmp_2: String
           _tmp_2 = _stmt.getText(_cursorIndexOfStatus)
           _tmpStatus = __converters.toOrderStatus(_tmp_2)
+          val _tmpDeliveryAddress: String
+          _tmpDeliveryAddress = _stmt.getText(_cursorIndexOfDeliveryAddress)
+          val _tmpOrderNote: String
+          _tmpOrderNote = _stmt.getText(_cursorIndexOfOrderNote)
+          val _tmpDeliveryNote: String
+          _tmpDeliveryNote = _stmt.getText(_cursorIndexOfDeliveryNote)
           val _tmpOtp: String
           _tmpOtp = _stmt.getText(_cursorIndexOfOtp)
           _item =
-              Order(_tmpId,_tmpClientId,_tmpCourierId,_tmpRestaurant,_tmpItems,_tmpTotal,_tmpStatus,_tmpOtp)
+              Order(_tmpId,_tmpClientId,_tmpCourierId,_tmpRestaurant,_tmpItems,_tmpTotal,_tmpStatus,_tmpDeliveryAddress,_tmpOrderNote,_tmpDeliveryNote,_tmpOtp)
           _result.add(_item)
         }
         _result
@@ -275,6 +308,9 @@ public class OrderDao_Impl(
         val _cursorIndexOfItems: Int = getColumnIndexOrThrow(_stmt, "items")
         val _cursorIndexOfTotal: Int = getColumnIndexOrThrow(_stmt, "total")
         val _cursorIndexOfStatus: Int = getColumnIndexOrThrow(_stmt, "status")
+        val _cursorIndexOfDeliveryAddress: Int = getColumnIndexOrThrow(_stmt, "deliveryAddress")
+        val _cursorIndexOfOrderNote: Int = getColumnIndexOrThrow(_stmt, "orderNote")
+        val _cursorIndexOfDeliveryNote: Int = getColumnIndexOrThrow(_stmt, "deliveryNote")
         val _cursorIndexOfOtp: Int = getColumnIndexOrThrow(_stmt, "otp")
         val _result: MutableList<Order> = mutableListOf()
         while (_stmt.step()) {
@@ -303,10 +339,16 @@ public class OrderDao_Impl(
           val _tmp_2: String
           _tmp_2 = _stmt.getText(_cursorIndexOfStatus)
           _tmpStatus = __converters.toOrderStatus(_tmp_2)
+          val _tmpDeliveryAddress: String
+          _tmpDeliveryAddress = _stmt.getText(_cursorIndexOfDeliveryAddress)
+          val _tmpOrderNote: String
+          _tmpOrderNote = _stmt.getText(_cursorIndexOfOrderNote)
+          val _tmpDeliveryNote: String
+          _tmpDeliveryNote = _stmt.getText(_cursorIndexOfDeliveryNote)
           val _tmpOtp: String
           _tmpOtp = _stmt.getText(_cursorIndexOfOtp)
           _item =
-              Order(_tmpId,_tmpClientId,_tmpCourierId,_tmpRestaurant,_tmpItems,_tmpTotal,_tmpStatus,_tmpOtp)
+              Order(_tmpId,_tmpClientId,_tmpCourierId,_tmpRestaurant,_tmpItems,_tmpTotal,_tmpStatus,_tmpDeliveryAddress,_tmpOrderNote,_tmpDeliveryNote,_tmpOtp)
           _result.add(_item)
         }
         _result
@@ -328,6 +370,9 @@ public class OrderDao_Impl(
         val _cursorIndexOfItems: Int = getColumnIndexOrThrow(_stmt, "items")
         val _cursorIndexOfTotal: Int = getColumnIndexOrThrow(_stmt, "total")
         val _cursorIndexOfStatus: Int = getColumnIndexOrThrow(_stmt, "status")
+        val _cursorIndexOfDeliveryAddress: Int = getColumnIndexOrThrow(_stmt, "deliveryAddress")
+        val _cursorIndexOfOrderNote: Int = getColumnIndexOrThrow(_stmt, "orderNote")
+        val _cursorIndexOfDeliveryNote: Int = getColumnIndexOrThrow(_stmt, "deliveryNote")
         val _cursorIndexOfOtp: Int = getColumnIndexOrThrow(_stmt, "otp")
         val _result: MutableList<Order> = mutableListOf()
         while (_stmt.step()) {
@@ -356,10 +401,16 @@ public class OrderDao_Impl(
           val _tmp_2: String
           _tmp_2 = _stmt.getText(_cursorIndexOfStatus)
           _tmpStatus = __converters.toOrderStatus(_tmp_2)
+          val _tmpDeliveryAddress: String
+          _tmpDeliveryAddress = _stmt.getText(_cursorIndexOfDeliveryAddress)
+          val _tmpOrderNote: String
+          _tmpOrderNote = _stmt.getText(_cursorIndexOfOrderNote)
+          val _tmpDeliveryNote: String
+          _tmpDeliveryNote = _stmt.getText(_cursorIndexOfDeliveryNote)
           val _tmpOtp: String
           _tmpOtp = _stmt.getText(_cursorIndexOfOtp)
           _item =
-              Order(_tmpId,_tmpClientId,_tmpCourierId,_tmpRestaurant,_tmpItems,_tmpTotal,_tmpStatus,_tmpOtp)
+              Order(_tmpId,_tmpClientId,_tmpCourierId,_tmpRestaurant,_tmpItems,_tmpTotal,_tmpStatus,_tmpDeliveryAddress,_tmpOrderNote,_tmpDeliveryNote,_tmpOtp)
           _result.add(_item)
         }
         _result
